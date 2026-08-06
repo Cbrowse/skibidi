@@ -254,8 +254,7 @@ function adminAddCloudAcc() {
   const prodName = document.getElementById("admCloudTargetProd").value;
   const u = document.getElementById("admCloudUser").value.trim();
   const p = document.getElementById("admCloudPass").value.trim();
-  const note = document.getElementById("admCloudNote").value.trim();
-  
+  const note = document.getElementById("admCloudNote").value.trim();  
   if (!prodName) { alert("⚠️ Vui lòng chọn sản phẩm Cloud cần gán!"); return; }
   if (!u || !p) { alert("⚠️ Nhập đủ Tài khoản và Mật khẩu!"); return; }
   
@@ -270,7 +269,8 @@ function renderCloudStock() {
   if (!cloudStock.length) { b.innerHTML = `<div class="text-xs text-gray-500 italic">Kho trống</div>`; return; }
   cloudStock.forEach(a => {
     b.innerHTML += `<div class="flex items-center justify-between bg-gray-900 p-2 rounded-lg text-xs mb-1 border border-gray-800">
-      <div>        <div class="text-[10px] text-amber-400 font-bold uppercase">📦 ${a.prodName || 'Gói Chung'}</div>
+      <div>
+        <div class="text-[10px] text-amber-400 font-bold uppercase">📦 ${a.prodName || 'Gói Chung'}</div>
         <div><span class="text-emerald-400 font-mono font-bold">${a.user}</span> | <span class="text-amber-300 font-mono">${a.pass}</span></div>
         <div class="text-[10px] text-gray-400 italic mt-0.5">📌 Note: ${a.note || 'Không có'}</div>
       </div>
@@ -374,31 +374,42 @@ document.addEventListener("DOMContentLoaded", () => {
   updateVNCountdown();
   switchTab('shop');
 });
-function saveAdminProductFromUI() {
-  let nameInput = document.querySelector("#adminProductName") || document.querySelector("input[placeholder*='Tên sản phẩm']");
-  let pointsInput = document.querySelector("#adminProductPoints") || document.querySelector("input[placeholder*='điểm']");
-  let imgInput = document.querySelector("#adminProductImg") || document.querySelector("input[placeholder*='Link ảnh']");
-  let catSelect = document.getElementById("adminProductCategory");
+const NPOINT_URL = "https://api.npoint.io/d9fc128298b4f5b6b389";
 
-  let name = nameInput ? nameInput.value : "";
-  let points = pointsInput ? parseInt(pointsInput.value) || 0 : 0;
-  let img = imgInput ? imgInput.value : "";
-  let category = catSelect ? catSelect.value : "GROW A GARDEN 2";
+// Tự động tải dữ liệu khi mở web
+function loadProducts() {
+  let localData = localStorage.getItem("gP");
+  if (localData) {
+    try {
+      products = JSON.parse(localData);
+      if (typeof renderProducts === 'function') renderProducts();
+    } catch(e) {}
+  }
 
-  if (!name) return;
+  fetch(NPOINT_URL)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.products) {
+        products = data.products;
+        localStorage.setItem("gP", JSON.stringify(products));
+        if (typeof renderProducts === 'function') renderProducts();
+      }
+    })
+    .catch(err => console.log("Đang chạy offline"));
+}
+loadProducts();
 
-  let newProd = {
-    id: Date.now(),
-    name: name,
-    points: points,
-    img: img || "https://thumbsnap.com/i/jvbvSUcZ.jpg",
-    category: category,
-    type: "roblox",
-    status: "in_stock"
-  };
+// Hàm lưu sản phẩm êm ru, không báo lỗi phiền phức
+function saveData() {
+  localStorage.setItem("gP", JSON.stringify(products));
 
-  products.push(newProd);
-  saveData();
-  renderProducts();
-  alert("Lưu sản phẩm thành công!");
-                                                                                                                                                                                                                                                                                              }
+  // Thử đẩy ngầm lên mây
+  fetch(NPOINT_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ products: products })
+  }).catch(err => console.log("Đẩy mây ngầm thất bại, dữ liệu đã lưu sẵn ở máy"));
+
+  alert("Đã lưu sản phẩm thành công!");
+  if (typeof renderProducts === 'function') renderProducts();
+    }
