@@ -254,7 +254,8 @@ function adminAddCloudAcc() {
   const prodName = document.getElementById("admCloudTargetProd").value;
   const u = document.getElementById("admCloudUser").value.trim();
   const p = document.getElementById("admCloudPass").value.trim();
-  const note = document.getElementById("admCloudNote").value.trim();  
+  const note = document.getElementById("admCloudNote").value.trim();
+  
   if (!prodName) { alert("⚠️ Vui lòng chọn sản phẩm Cloud cần gán!"); return; }
   if (!u || !p) { alert("⚠️ Nhập đủ Tài khoản và Mật khẩu!"); return; }
   
@@ -315,9 +316,7 @@ function adminSetUserPoints() {
   if (isNaN(newPts)) { alert("⚠️ Vui lòng nhập số điểm hợp lệ!"); return; }
   userDB[targetUser].points = newPts;
   addLog(activeUser, `Sửa điểm ${targetUser}: ${newPts}`, "-", 0);
-  saveData(); updateUI(); alert(`✅ Đã cập nhật điểm cho "${targetUser}" thành ${newPts} ĐC!`);
-}
-function adminDeleteUser() {
+  saveData(); updateUI(); alert(`✅ Đã cập nhật điểm cho "$function adminDeleteUser() {
   if (userDB[activeUser]?.role !== "admin") return;
   const targetUser = document.getElementById("admSelectUser")?.value;
   if (!targetUser || !userDB[targetUser]) { alert("⚠️ Chưa chọn thành viên!"); return; }
@@ -412,4 +411,4 @@ function saveData() {
 
   alert("Đã lưu sản phẩm thành công!");
   if (typeof renderProducts === 'function') renderProducts();
-    }
+                      }
